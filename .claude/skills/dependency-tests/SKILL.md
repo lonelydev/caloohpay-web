@@ -72,7 +72,7 @@ beforeEach(() => {
    - Fail on the bump only: a real behaviour change. Verdict NEEDS HUMAN. Quote the failure and the release note that explains it.
 
 5. `npm run lint && npm run type-check`, then commit: `test(<area>): pin <behaviour> through the real <pkg>`. The body says which bump prompted it and what the old tests missed (e.g. "route tests mock the PagerDuty client, so an axios upgrade ran no axios code").
-6. Open the PR with `prepare-pr`. It's your PR: **the user merges it**. Merging the Dependabot PR doesn't need to wait for it if step 4 passed, and the report says so.
+6. If the bump goes into a combined or superseding PR of yours, put the test commit **first** on that branch, before any version change. The history then shows the tests passing on the old version, and the deadlocked audit gate doesn't strand a separate test PR. Otherwise, open the PR with `prepare-pr`. It's your PR: **the user merges it**. Merging the Dependabot PR doesn't need to wait for it if step 4 passed, and the report says so.
 
 ## Rules
 

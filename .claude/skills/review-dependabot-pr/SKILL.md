@@ -60,12 +60,13 @@ Test in a throwaway worktree so the main checkout and your branch stay untouched
 ```bash
 git fetch origin
 git worktree add ../dep-$N origin/<headRefName> --detach
-cd ../dep-$N && npm ci && npm run verify
+cd ../dep-$N && npm ci && TZ=UTC npm run verify
 npx jest --findRelatedTests $(grep -rlE "from '<pkg>" src | tr '\n' ' ')   # the suites that exercise this package
 cd - && git worktree remove ../dep-$N
 ```
 
 - A jest `worker … SIGSEGV` on an unrelated suite is a local flake: rerun with `npx jest --ci --runInBand`.
+- Run `verify` with `TZ=UTC` (CI runs on UTC). Some suites read the machine timezone, e.g. `analyticsUtils` › "should not count shifts that do not qualify as OOH" fails on UTC+5:30. If a failure goes away under `TZ=UTC` and also happens on `main`, it isn't caused by the bump. Report it as a separate issue, don't block the PR on it.
 - **Coverage gap**: if step 2 found a changed API that we call but no test exercises it (`--findRelatedTests` finds nothing, or nothing asserts on that behaviour), run `dependency-tests` before merging. A minor or patch bump of a package we call directly with **zero** related tests is a gap, whatever the release notes say.
 - CI covers seeded E2E in chromium/firefox/webkit. If the package renders UI (`@mui/*`, `@fullcalendar/*`, `ag-grid-*`, `recharts`), wait for E2E to pass rather than treating it as optional.
 
