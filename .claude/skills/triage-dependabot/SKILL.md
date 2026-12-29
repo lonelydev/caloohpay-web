@@ -41,6 +41,7 @@ Do these only for PRs in the lane named, and keep each one short:
 - **REVIEW, major**: read the "Release notes" / "Changelog" `<details>` in the PR body (`gh pr view N --json body`) and quote the breaking changes that touch code we use (`grep -rn "<pkg>" src/`). Say "migration needed" or "no code change expected".
 - **REVIEW, new releaser**: run the provenance check from `docs/dependabot-automation-plan.md` (Layer 2, step 3). Report "provenance OK: built from <repo>@<tag>" or "needs human: possible supply-chain risk".
 - **FIX**: run `handle-dependabot`'s **Diagnose** table on the failing step. If the triage says "also failing on main", stop and report that `main` is broken; don't diagnose the PRs.
+- **Audit deadlock**: if most PRs, SECURITY ones included, fail only `Production Dependency Audit`, run `npm audit --omit=dev` on `main`. Several open production advisories mean no single PR can pass. Say so, and recommend `review-dependabot-pr`'s **Combined security PR** before anything else.
 - **Open-PR limit**: if the open count for an ecosystem equals `open-pull-requests-limit` in `.github/dependabot.yml` (10 here), say so. Dependabot is holding updates back until the queue drains.
 
 ## 4. Report
@@ -51,4 +52,4 @@ Book for the month    REVIEW and FIX rows, with your one-line finding for each
 Waiting               WAIT rows; re-run triage after CI
 ```
 
-Then offer the hand-off: FAST and green SECURITY → `handle-dependabot` (label) or `merge-open-prs` (merge), when the user says so. Never merge or label from this skill.
+Then offer the hand-off: FAST and green SECURITY → `review-dependabot-pr` (review, test, merge one at a time), `handle-dependabot` (label) or `merge-open-prs` (merge), when the user says so. Never merge or label from this skill.
