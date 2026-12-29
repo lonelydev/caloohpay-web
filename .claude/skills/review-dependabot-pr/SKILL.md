@@ -37,6 +37,8 @@ gh api "repos/{owner}/{repo}/dependabot/alerts?state=open&per_page=100" \
 
 Note: the packages and versions from the title, whether it fixes an open alert, which files changed, whether `main` is red (`gh run list --branch main --limit 5`).
 
+Check `state` is `OPEN` first. Dependabot closes PRs as "up-to-date now" when `main` catches up (a security PR closes once the known advisories are fixed), but the `dependabot/...` branch stays. Reviewing that branch is then reviewing nothing.
+
 ## 2. Review
 
 Answer every row. A "no" in a **stop** row gives the verdict NEEDS HUMAN.
@@ -109,7 +111,9 @@ Gates for MERGE, all required:
 
 ## 6. Merge
 
-Follow `merge-open-prs` steps 1, 3 and 5: `@dependabot rebase` if behind, wait for checks in the background, then `gh pr merge $N --squash --delete-branch`, and confirm `state` is `MERGED`. A PR that turns `CLOSED` mid-merge was superseded by Dependabot. Re-list and take the replacement. Every merge moves `package-lock.json`, so re-check the next PR's `behind_by`. Never batch.
+Follow `merge-open-prs` steps 1, 3 and 5: `@dependabot rebase` if behind, wait for checks in the background, then `gh pr merge $N --squash --delete-branch --match-head-commit <verified sha>`, and confirm `state` is `MERGED`. `--match-head-commit` makes GitHub refuse the merge if the head moved after you verified it.
+
+A rebase can **change the target version**: Dependabot re-resolves the range, so #147 went from 7.90.0 to 7.94.0. After every rebase, re-read the title and `lockdiff.mjs`. If a version changed, repeat step 2 for the new release notes and publisher, and step 3 on the new head. Dependabot also ignores `@dependabot rebase` sometimes (#147 needed three). If nothing has happened after ~10 minutes, comment again rather than editing the branch. A PR that turns `CLOSED` mid-merge was superseded by Dependabot. Re-list and take the replacement. Every merge moves `package-lock.json`, so re-check the next PR's `behind_by`. Never batch.
 
 ## Report
 
