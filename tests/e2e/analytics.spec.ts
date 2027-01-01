@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 
+import { isBrowserEngineNotice } from './browserNotices';
+
 /**
  * E2E tests for Analytics Page
  *
@@ -272,7 +274,7 @@ test.describe('Analytics Page E2E Tests', () => {
     await expect(refreshButton).toBeEnabled();
   });
 
-  test('should not have console errors on analytics page', async ({ page }) => {
+  test('should not have console errors on analytics page', async ({ page, browserName }) => {
     const consoleMessages: Array<{ type: string; text: string }> = [];
 
     page.on('console', (msg) => {
@@ -314,7 +316,9 @@ test.describe('Analytics Page E2E Tests', () => {
       (msg) => !acceptablePatterns.some((pattern) => msg.text.includes(pattern))
     );
     const filteredWarnings = warnings.filter(
-      (msg) => !acceptablePatterns.some((pattern) => msg.text.includes(pattern))
+      (msg) =>
+        !isBrowserEngineNotice(browserName, msg.text) &&
+        !acceptablePatterns.some((pattern) => msg.text.includes(pattern))
     );
     const filteredPageErrors = pageErrors.filter(
       (msg) => !acceptablePatterns.some((pattern) => msg.includes(pattern))
